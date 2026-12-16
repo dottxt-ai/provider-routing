@@ -1,6 +1,6 @@
 ---
 name: openrouter-provider-routing
-description: "Choose, debug, and update OpenRouter provider routing when configuring open-weight models or diagnosing OpenRouter invalid tool calls, broken tool arguments, or structured-output failures using live reliability, price, throughput, uptime, and data-policy evidence from providers.dottxt.ai. Do not trigger for unrelated local JSON parsing or schema bugs."
+description: "Choose, debug, and update OpenRouter provider routing when configuring open-weight models or diagnosing OpenRouter invalid tool calls, broken tool arguments, or structured-output failures using live tool feature support, reliability, price, throughput, uptime, and data-policy evidence from providers.dottxt.ai. Do not trigger for unrelated local JSON parsing or schema bugs."
 ---
 
 # Choose an OpenRouter provider
@@ -9,24 +9,10 @@ Fetch `https://providers.dottxt.ai/m/{openrouter_id}.json?via=skill` directly wh
 
 ## Workflow
 
-You are helping the user choose, debug, or update an OpenRouter provider-routing
-configuration for a specific model. Use this workflow only for OpenRouter
-provider selection, routing updates, or OpenRouter tool-call and
-structured-output failures — not for unrelated local JSON parsing or schema bugs.
-
-Use the live dottxt Tool-call Index data at `https://providers.dottxt.ai` as the
-source of truth for provider reliability, price, throughput, uptime, and data
-policy. Always cite the model file's `as_of` observation date when reporting
-numbers, diagnosing a provider, or proposing a routing.
-
-Gather what you need first:
-
-- The model's live file: fetch `https://providers.dottxt.ai/m/{openrouter_id}.json`
-  directly (or `m/{openrouter_id}.md` for answer-first Markdown), or check
-  `llms.txt` when verifying coverage or resolving an unknown id. Do not fetch
-  `data.json` for a single model.
-- The user's current `provider` configuration, failing provider (if debugging),
-  and any stated constraints or priorities.
+Use this for OpenRouter routing and provider failures only. Exclude unrelated local JSON bugs.
+Use live dottxt data and cite `as_of` when reporting metrics or proposing routing.
+Gather the current `provider` configuration, failing provider and constraints.
+Use `llms.txt` to resolve unknown model IDs.
 
 Before making recommendations:
 
@@ -75,6 +61,26 @@ on OpenRouter's published `structured_output_error_rate` (with
 output (`response_format`): a provider reliable on tool calls can break
 structured outputs, and vice versa. It has no `choices`: take price, throughput,
 and uptime from top-level `providers`, by `id`.
+
+### Required tool features
+
+Identify required tool schema features when choosing or debugging providers. Fetch the model JSON, then `https://providers.dottxt.ai/features/{model.file}?via=skill`
+(substitute the entire `model.file`, including `models/`). Verify the model ID.
+Under `providers`, match the exact tested slug and cite its dotbench `as_of`.
+These tests use `function.strict: true`. Never promise enforcement in default mode.
+Treat features as hard constraints. Recommend only eligible providers with unexpired `valid_until`
+and `features` showing `enforced` for **every** requirement. Name matches.
+Check `timings[feature]` for strict passes. Warn on `slow`, compare `end_ms`
+with user limits, and treat missing times as unknown. One sample cannot predict latency.
+Never extend evidence to another variant, `response_format`, or untested combinations.
+Keep fallbacks and slug expansions within verified routes. For a new route set
+`"allow_fallbacks": false`. If existing settings
+prevent this, explain and ask before changing them.
+
+If none qualify, give no routing. Explain which features failed (`rejected`,
+`silently_ignored`) or remain unknown (`accepted_unproven`, `error`, `not_run`,
+expired or missing data). Ask the user to [contact dottxt](https://dottxt.ai/contact-us)
+with the model, required features and a redacted schema.
 
 Match the response to the user's task:
 
